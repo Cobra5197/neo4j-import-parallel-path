@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "batch_size": 5000,
+    "cpu_count": 6,
+    "duckdb_file": "neo4j_import.duckdb",
+    "partition_database": "partitions"
+  },
+  "imports": [
+    {
+      "name": "PATH_INSURANCE",
+      "csv_file": "data/PATH_INSURANCE.csv",
+      "table": "path_insurance",
+      "path_keys": ["person_id", "contract_id", "vehicle_id", "address_id"],
+      "nodes_disjoint": true,
+      "cypher_query": "UNWIND $rows AS row MERGE (p:Person {id: row.person_id}) MERGE (c:Contract {id: row.contract_id}) MERGE (v:Vehicle {id: row.vehicle_id}) MERGE (a:Address {id: row.address_id}) MERGE (p)-[:SIGNED]->(c) MERGE (c)-[:INSURES]->(v) MERGE (v)-[:PARKED_AT]->(a) FINISH;"
+    },
+    {
+      "name": "PATH_KNOWS",
+      "csv_file": "data/PATH_KNOWS.csv",
+      "table": "path_knows",
+      "path_keys": ["person1_id", "person2_id", "person3_id", "person4_id"],
+      "nodes_disjoint": false,
+      "cypher_query": "UNWIND $rows AS row MERGE (p1:Person {id: row.person1_id}) MERGE (p2:Person {id: row.person2_id}) MERGE (p3:Person {id: row.person3_id}) MERGE (p4:Person {id: row.person4_id}) MERGE (p1)-[:KNOWS]->(p2) MERGE (p2)-[:KNOWS]->(p3) MERGE (p3)-[:KNOWS]->(p4) FINISH;"
+    }
+  ]
+}
